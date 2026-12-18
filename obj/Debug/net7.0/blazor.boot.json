@@ -1,15 +1,16 @@
 {
   "entryAssembly": "GriffinsStore1",
   "resources": {
-    "hash": "sha256-z2btMFM0AK7uX6DKsty/8huDcrXUUzTSHOLMmcEGbOc=",
+    "hash": "sha256-OVXjMxJzxK4ic1xd8tPga66JPtR3eThs5FckLNBPx9U=",
     "runtime": {
-      "dotnet.7.0.20.owh6xpda4a.js": "sha256-eaJTmow4t8eE7FZMZR5Ja41JMOefGCbIYDTdpclGsac=",
+      "dotnet.js": "sha256-eaJTmow4t8eE7FZMZR5Ja41JMOefGCbIYDTdpclGsac=",
       "dotnet.timezones.blat": "sha256-gbATD5HDsHYtW8vdPYh9iSBY4O5CjvMeCSF5xXWF1xo=",
       "dotnet.wasm": "sha256-2P6rVlE+GN7v/KBZsI/zwouhfpV38+1lEl5FMslgb4A=",
       "icudt_CJK.dat": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
       "icudt_EFIGS.dat": "sha256-8fItetYY8kQ0ww6oxwTLiT3oXlBwHKumbeP2pRF4yTc=",
       "icudt_no_CJK.dat": "sha256-L7sV7NEYP37/Qr2FPCePo5cJqRgTXRwGHuwF5Q+0Nfs="
     },
+    "coreAssembly": {},
     "assembly": {
       "Microsoft.AspNetCore.Authorization.dll": "sha256-inb7VSJ8MbisrKkE6xM0zuYupL2VrGJebY/RYSfefaQ=",
       "Microsoft.AspNetCore.Components.dll": "sha256-ScTTRq19ZjJQojkZfjSU4bgMM9JF/sX+n9bfusNfbCY=",
@@ -205,14 +206,14 @@
       "mscorlib.dll": "sha256-HYyp9hO+GKFyupcEiY1PxtBBXbHzefsO3Q8RiQTaNCA=",
       "netstandard.dll": "sha256-N5CcC3sLzGBesbmeJAp5bwxABN9u7SwkIO5qfFjzoik=",
       "System.Private.CoreLib.dll": "sha256-bJS1DJmhjP7PvegYG+Z8O9EDtRY78HKinA3LUMVLlSQ=",
-      "GriffinsStore1.dll": "sha256-+c8BBEy7x2AHZFe3mEFo2oxMyxL06AfEYwB2YqyoVWA="
+      "GriffinsStore1.dll": "sha256-isgUuM8vSJEsPibIWyv6L84CujE3wLTITQ1yBbKO7FY="
     },
     "pdb": {
-      "GriffinsStore1.pdb": "sha256-kSekXERYnAld6b4wdBoOPh6zzex+EG7LUaRu9tlS2gI="
+      "GriffinsStore1.pdb": "sha256-38PGhCqY5d/bcLfb5SJC+aavx/jTfZqdgf2UQCzK8ms="
     },
     "runtimeAssets": {
       "dotnet.wasm": {
-        "hash": "sha256-2P6rVlE+GN7v/KBZsI/zwouhfpV38+1lEl5FMslgb4A=",
+        "hash": "sha256-",
         "behavior": "dotnetwasm"
       }
     }
