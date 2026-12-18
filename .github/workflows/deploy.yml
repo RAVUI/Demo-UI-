@@ -1,0 +1,50 @@
+
+name: Deploy MudBlazor to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish
+        run: dotnet publish "./GriffinsStores.csproj" -c Release -o ./publish
+
+      - name: Configure Pages
+        run: |
+          python3 -c "from pathlib import Path; import re; p=Path('publish/wwwroot/index.html'); s=p.read_text(); s=re.sub(r'<base href=\"[^\"]*\"', '<base href=\"/${{ github.event.repository.name }}/\"', s); p.write_text(s)"
+          cp publish/wwwroot/index.html publish/wwwroot/404.html
+          touch publish/wwwroot/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: publish/wwwroot
+
+      - name: Deploy
+        uses: actions/deploy-pages@v4
