@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 permissions:
@@ -13,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: github-pages
   cancel-in-progress: false
 
 jobs:
@@ -21,30 +22,98 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      # 1. Checkout source code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Install .NET 8 SDK
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      - name: Publish
-        run: dotnet publish "./GriffinsStores.csproj" -c Release -o ./publish
-
-      - name: Configure Pages
+      # 3. Locate and publish the project
+      - name: Publish Blazor Application
+        shell: bash
         run: |
-          python3 -c "from pathlib import Path; import re; p=Path('publish/wwwroot/index.html'); s=p.read_text(); s=re.sub(r'<base href=\"[^\"]*\"', '<base href=\"/${{ github.event.repository.name }}/\"', s); p.write_text(s)"
-          cp publish/wwwroot/index.html publish/wwwroot/404.html
-          touch publish/wwwroot/.nojekyll
+          mapfile -t PROJECTS < <(
+            find . -type f -name "*.csproj" \
+              ! -path "*/obj/*" \
+              ! -path "*/bin/*"
+          )
 
-      - name: Setup Pages
+          if [ "${#PROJECTS[@]}" -ne 1 ]; then
+            echo "Expected exactly one .csproj file."
+            echo "Found: ${#PROJECTS[@]}"
+            printf '%s\n' "${PROJECTS[@]}"
+            exit 1
+          fi
+
+          echo "Publishing: ${PROJECTS[0]}"
+
+          dotnet restore "${PROJECTS[0]}"
+
+          dotnet publish "${PROJECTS[0]}" \
+            -c Release \
+            -o ./publish
+
+      # 4. Configure GitHub Pages base path
+      - name: Configure GitHub Pages
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          import os
+          import re
+
+          wwwroot = Path("publish/wwwroot")
+          index = wwwroot / "index.html"
+
+          if not index.exists():
+              raise FileNotFoundError(
+                  "publish/wwwroot/index.html not found. "
+                  "Check whether this is a standalone Blazor WebAssembly project."
+              )
+
+          base_path = f"/{os.environ['REPOSITORY_NAME']}/"
+
+          html = index.read_text(encoding="utf-8")
+
+          html, count = re.subn(
+              r'<base\s+href="[^"]*"',
+              f'<base href="{base_path}"',
+              html,
+              count=1
+          )
+
+          if count != 1:
+              raise RuntimeError("Could not update base href in index.html")
+
+          index.write_text(html, encoding="utf-8")
+
+          (wwwroot / "404.html").write_text(
+              index.read_text(encoding="utf-8"),
+              encoding="utf-8"
+          )
+
+          (wwwroot / ".nojekyll").touch()
+
+          print(f"Configured base path: {base_path}")
+          PY
+
+      # 5. Configure GitHub Pages
+      - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      # 6. Upload published files
+      - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: publish/wwwroot
 
-      - name: Deploy
+      # 7. Deploy website
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
